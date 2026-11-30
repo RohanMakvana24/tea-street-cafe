@@ -7,6 +7,7 @@ export type QualityTier = 'ultra' | 'balanced' | 'mobile';
 export interface QualityProfileConfig {
   tier: QualityTier;
   minDpr: number;
+  preferredDpr: number;
   maxDpr: number;
   shadowMapSize: number;
   enableBloom: boolean;
@@ -19,7 +20,8 @@ export interface QualityProfileConfig {
 export const QUALITY_PROFILES: Record<QualityTier, QualityProfileConfig> = {
   ultra: {
     tier: 'ultra',
-    minDpr: 1.0,
+    minDpr: 1.1,
+    preferredDpr: 1.35,
     maxDpr: 1.5,
     shadowMapSize: 1024,
     enableBloom: true,
@@ -30,8 +32,9 @@ export const QUALITY_PROFILES: Record<QualityTier, QualityProfileConfig> = {
   },
   balanced: {
     tier: 'balanced',
-    minDpr: 0.85,
-    maxDpr: 1.2,
+    minDpr: 1,
+    preferredDpr: 1.15,
+    maxDpr: 1.25,
     shadowMapSize: 1024,
     enableBloom: false,
     enableDoF: false,
@@ -41,8 +44,9 @@ export const QUALITY_PROFILES: Record<QualityTier, QualityProfileConfig> = {
   },
   mobile: {
     tier: 'mobile',
-    minDpr: 0.75,
-    maxDpr: 1.0,
+    minDpr: 1,
+    preferredDpr: 1.25,
+    maxDpr: 1.5,
     shadowMapSize: 512,
     enableBloom: false,
     enableDoF: false,
@@ -156,7 +160,7 @@ class TeaStreetPerformanceManager {
       typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
     this.currentDpr = isSoftwareGl
       ? 1
-      : THREE.MathUtils.clamp(nativeDpr, prof.minDpr, prof.maxDpr);
+      : THREE.MathUtils.clamp(nativeDpr, prof.preferredDpr, prof.maxDpr);
     this.telemetry.qualityTier = initialTier;
     this.telemetry.currentDpr = this.currentDpr;
     this.lastEvalTime = performance.now();
@@ -194,7 +198,7 @@ class TeaStreetPerformanceManager {
       typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
     const nextDpr = isSoftwareGl
       ? 1
-      : THREE.MathUtils.clamp(nativeDpr, prof.minDpr, prof.maxDpr);
+      : THREE.MathUtils.clamp(nativeDpr, prof.preferredDpr, prof.maxDpr);
     this.applyTierAndDpr(nextTier, nextDpr);
   }
 
@@ -268,15 +272,15 @@ class TeaStreetPerformanceManager {
       const prof = QUALITY_PROFILES[this.qualityTier];
       const nativeDpr =
         typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-      const ceilingDpr = Math.min(nativeDpr, prof.maxDpr);
+      const ceilingDpr = THREE.MathUtils.clamp(nativeDpr, prof.preferredDpr, prof.maxDpr);
 
       if (now - this.lastStepChangeTime >= 2000) {
         if (avgMs > 23.0 || slowRatio > 0.32) {
           // Sustained frame pressure -> gracefully step DPR down first, then profile tier
           this.highHeadroomStreak = 0;
-          if (this.currentDpr - 0.15 >= prof.minDpr) {
+          if (this.currentDpr - prof.minDpr >= 0.04) {
             this.lastStepChangeTime = now;
-            this.applyTierAndDpr(this.qualityTier, this.currentDpr - 0.15);
+            this.applyTierAndDpr(this.qualityTier, Math.max(prof.minDpr, this.currentDpr - 0.15));
           } else if (this.qualityTier === 'ultra') {
             this.lastStepChangeTime = now;
             const nextProf = QUALITY_PROFILES.balanced;
@@ -296,12 +300,12 @@ class TeaStreetPerformanceManager {
               THREE.MathUtils.clamp(this.currentDpr, nextProf.minDpr, nextProf.maxDpr)
             );
           }
-        } else if (avgMs < 14.5 && slowRatio < 0.04) {
-          // Sustained strong headroom -> slowly recover DPR back toward native ceiling
+        } else if (avgMs < 18 && slowRatio < 0.04) {
+          // Recover resolution after sustained smooth rendering, including on 60 Hz displays.
           this.highHeadroomStreak++;
           if (
             this.highHeadroomStreak >= 3 &&
-            this.currentDpr + 0.12 <= ceilingDpr
+            ceilingDpr - this.currentDpr >= 0.04
           ) {
             this.highHeadroomStreak = 0;
             this.lastStepChangeTime = now;

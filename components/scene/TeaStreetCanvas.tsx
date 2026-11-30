@@ -102,7 +102,7 @@ function PostProcessingStack() {
   });
 
   return (
-    <EffectComposer multisampling={0} depthBuffer={false}>
+    <EffectComposer multisampling={2} depthBuffer={true}>
       <Bloom
         ref={bloomRef}
         mipmapBlur
@@ -193,7 +193,7 @@ const TeaStreetCanvas = React.memo(function TeaStreetCanvas({
           far: 160,
         }}
         gl={{
-          antialias: !isSoftwareGl && !enablePostProcessing,
+          antialias: !isSoftwareGl,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 0.96,
