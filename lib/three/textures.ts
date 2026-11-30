@@ -654,7 +654,7 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
   const menuPizza = makeMenuCanvas(SHOPS_MENU_DATA[1], '#e89b38');
   const menuBurger = makeMenuCanvas(SHOPS_MENU_DATA[2], '#e8a43a');
 
-  // 11b. Vertical Wall-Mounted Illuminated Menu Display Posters (896x1536 — matches TeaStreet reference board)
+  // 11b. Vertical wall-mounted menu posters
   type VerticalIconKind =
     | 'tea'
     | 'coffee'
@@ -686,8 +686,8 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
   ) => {
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.strokeStyle = '#f2a832';
-    ctx.fillStyle = '#f2a832';
+    ctx.strokeStyle = '#d9ae75';
+    ctx.fillStyle = '#d9ae75';
     ctx.lineWidth = 3.2;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -849,39 +849,12 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
   ) => {
     const W = 896;
     const H = 1536;
-    const RES = 1.5;
-    const [c, ctx] = makeCanvas(Math.round(W * RES), Math.round(H * RES));
-    ctx.scale(RES, RES);
+    const textureScale = 1.5;
+    const [c, ctx] = makeCanvas(W * textureScale, H * textureScale);
+    ctx.scale(textureScale, textureScale);
 
-    // Rich deep matte charcoal slate backdrop with high-contrast depth vignette
-    const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.25, 80, W * 0.5, H * 0.52, H * 0.72);
-    bgGrad.addColorStop(0, '#13151a');
-    bgGrad.addColorStop(0.6, '#0c0d11');
-    bgGrad.addColorStop(1, '#07080b');
-    ctx.fillStyle = bgGrad;
+    ctx.fillStyle = '#191510';
     ctx.fillRect(0, 0, W, H);
-
-    // Subtle dark botanical corner leaf silhouettes matching reference aesthetic
-    ctx.save();
-    ctx.strokeStyle = 'rgba(218, 165, 80, 0.16)';
-    ctx.lineWidth = 2;
-    for (const side of [-1, 1]) {
-      ctx.save();
-      ctx.translate(side === -1 ? 26 : W - 26, 26);
-      ctx.scale(side * -1, 1);
-      for (let i = 0; i < 4; i++) {
-        ctx.beginPath();
-        ctx.ellipse(24 + i * 20, 22 + i * 16, 18, 7, 0.55 + i * 0.12, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-    ctx.restore();
-
-    // Fine warm-gold architectural inner frame line
-    ctx.strokeStyle = 'rgba(244, 178, 64, 0.44)';
-    ctx.lineWidth = 2.8;
-    ctx.strokeRect(24, 24, W - 48, H - 48);
 
     // Brand Wordmark Header: "TeaStreet" + golden cup smile & steam swirls
     const brandX = W / 2;
@@ -893,7 +866,7 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
     ctx.textBaseline = 'middle';
     ctx.fillText('TeaStreet', brandX, brandY);
 
-    ctx.fillStyle = '#f7ac2e';
+    ctx.fillStyle = '#dfb679';
     ctx.beginPath();
     ctx.moveTo(brandX + 58, brandY + 34);
     ctx.quadraticCurveTo(brandX + 98, brandY + 62, brandX + 138, brandY + 34);
@@ -916,8 +889,8 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
     // Editorial italic "Menu" title flanked by warm golden horizontal rule lines
     const menuY = 186;
     ctx.save();
-    ctx.strokeStyle = 'rgba(246, 178, 62, 0.78)';
-    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = '#9e764b';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(118, menuY);
     ctx.lineTo(W / 2 - 96, menuY);
@@ -925,20 +898,20 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
     ctx.lineTo(W - 118, menuY);
     ctx.stroke();
 
-    ctx.fillStyle = '#f8b642';
-    ctx.font = 'italic 600 45px Georgia, Playfair Display, serif';
+    ctx.fillStyle = '#e8c38c';
+    ctx.font = 'italic 44px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('Menu', W / 2, menuY);
 
-    ctx.fillStyle = '#d4cbbe';
-    ctx.font = '600 20px Plus Jakarta Sans, sans-serif';
+    ctx.fillStyle = '#dcc7ac';
+    ctx.font = '600 23px system-ui, sans-serif';
     ctx.fillText(shop.kicker, W / 2, 232);
     ctx.restore();
 
     // Category Sections (icon left + bold amber category heading + crisp white item rows & ₹ prices)
     const startY = 282;
-    const footerReserve = 108;
+    const footerReserve = 65;
     const availH = H - startY - footerReserve;
     const sectionGap = 22;
     const totalRows = sections.reduce((acc, sec) => acc + sec.items.length, 0);
@@ -946,7 +919,7 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
     const rowH = Math.min(44, Math.floor((availH - headerFootprint) / Math.max(totalRows, 1)));
 
     const iconX = 96;
-    const textX = 148;
+    const textX = 140;
     const priceX = W - 76;
 
     let cursorY = startY;
@@ -957,66 +930,35 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
       // Category Heading
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#f7b239';
-      ctx.font = '700 33px Outfit, Plus Jakarta Sans, sans-serif';
+      ctx.fillStyle = '#e8c38c';
+      ctx.font = '600 34px Georgia, serif';
       ctx.fillText(sec.title, textX, cursorY + 18);
 
       cursorY += 50;
 
       // Item rows
       sec.items.forEach((item) => {
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#faf6ee';
-        ctx.font = '600 26.5px Plus Jakarta Sans, sans-serif';
-        const maxChars = 29;
-        const label =
-          item.name.length > maxChars
-            ? `${item.name.slice(0, maxChars - 1)}…`
-            : item.name;
-        ctx.fillText(label, textX, cursorY);
-
+        const price = `₹ ${item.price}`;
+        ctx.font = '600 29px system-ui, sans-serif';
+        const labelWidth = priceX - ctx.measureText(price).width - textX - 32;
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#ffe6b8';
-        ctx.font = '700 26.5px Outfit, Plus Jakarta Sans, sans-serif';
-        ctx.fillText(`₹ ${item.price}`, priceX, cursorY);
+        ctx.fillStyle = '#f2d9b1';
+        ctx.fillText(price, priceX, cursorY);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f4efe6';
+        ctx.font = '500 29px system-ui, sans-serif';
+        ctx.fillText(item.name, textX, cursorY, labelWidth);
 
         cursorY += rowH;
       });
 
       if (sIdx < sections.length - 1) {
-        ctx.fillStyle = 'rgba(255, 240, 214, 0.12)';
+        ctx.fillStyle = 'rgba(232, 195, 140, 0.24)';
         ctx.fillRect(textX, cursorY + 2, priceX - textX, 1.5);
         cursorY += sectionGap;
       }
     });
-
-    // Bottom Golden Wave Ribbon matching the reference menu display board
-    ctx.save();
-    const waveGrad = ctx.createLinearGradient(0, H - 86, W, H);
-    waveGrad.addColorStop(0, '#c67a16');
-    waveGrad.addColorStop(0.45, '#f6b134');
-    waveGrad.addColorStop(0.75, '#ffd068');
-    waveGrad.addColorStop(1, '#d8881a');
-    ctx.fillStyle = waveGrad;
-    ctx.beginPath();
-    ctx.moveTo(0, H - 56);
-    ctx.bezierCurveTo(W * 0.28, H - 96, W * 0.62, H - 14, W, H - 64);
-    ctx.lineTo(W, H);
-    ctx.lineTo(0, H);
-    ctx.closePath();
-    ctx.fill();
-
-    // Dark lower accent cut for sleek two-tone gold ribbon effect
-    ctx.fillStyle = 'rgba(12, 13, 17, 0.35)';
-    ctx.beginPath();
-    ctx.moveTo(0, H - 30);
-    ctx.bezierCurveTo(W * 0.36, H - 62, W * 0.72, H - 6, W, H - 36);
-    ctx.lineTo(W, H);
-    ctx.lineTo(0, H);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
 
     const tex = configureTexture(c, {
       srgb: true,

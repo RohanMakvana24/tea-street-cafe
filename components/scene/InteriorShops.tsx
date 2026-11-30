@@ -801,9 +801,7 @@ function ShopUnit({
   const floorY = 0.38;
 
   const boardFrameMatRef = useRef<THREE.MeshStandardMaterial>(null);
-  const verticalFrameMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const boardHoveredRef = useRef(false);
-  const verticalHoveredRef = useRef(false);
 
   useFrame((_, rawDelta) => {
     if (performanceManager.tabHidden) return;
@@ -825,23 +823,6 @@ function ShopUnit({
         8,
         Math.min(rawDelta, 0.05)
       );
-    }
-
-    const vMat = verticalFrameMatRef.current;
-    if (vMat) {
-      const vTarget = verticalHoveredRef.current
-        ? 1.55
-        : isActiveOrHovered
-          ? 0.85
-          : 0.35;
-      if (Math.abs(vMat.emissiveIntensity - vTarget) > 0.01) {
-        vMat.emissiveIntensity = THREE.MathUtils.damp(
-          vMat.emissiveIntensity,
-          vTarget,
-          8,
-          Math.min(rawDelta, 0.05)
-        );
-      }
     }
   });
 
@@ -970,7 +951,7 @@ function ShopUnit({
             map={textures.concreteColor}
             bumpMap={textures.concreteBump}
             bumpScale={0.022}
-            color="#26282e"
+            color="#29231d"
             roughness={0.86}
             metalness={0.06}
           />
@@ -979,7 +960,7 @@ function ShopUnit({
         {/* Sleek dark base plinth step under menu wall */}
         <mesh position={[0.04, floorY - 0.02, 0]} receiveShadow>
           <boxGeometry args={[0.24, 0.14, 1.26]} />
-          <meshStandardMaterial color="#181a1f" roughness={0.62} metalness={0.35} />
+          <meshStandardMaterial color="#211c17" roughness={0.9} />
         </mesh>
 
         {/* Interactive Vertical Illuminated Menu Display Board facing +X courtyard */}
@@ -988,12 +969,10 @@ function ShopUnit({
           rotation={[0, Math.PI / 2, 0]}
           onPointerOver={(e) => {
             e.stopPropagation();
-            verticalHoveredRef.current = true;
             document.body.style.cursor = 'pointer';
           }}
           onPointerOut={(e) => {
             e.stopPropagation();
-            verticalHoveredRef.current = false;
             document.body.style.cursor = 'auto';
           }}
           onClick={(e) => {
@@ -1002,53 +981,19 @@ function ShopUnit({
             sceneState.onSelectShopBoard?.(shopIndex);
           }}
         >
-          {/* Matte-black anodized outer bezel */}
           <mesh castShadow>
             <boxGeometry args={[1.12, 1.88, 0.052]} />
-            <meshStandardMaterial
-              color="#0e1014"
-              metalness={0.76}
-              roughness={0.32}
-            />
+            <meshBasicMaterial color="#191510" toneMapped={false} />
           </mesh>
 
-          {/* Subtle golden illuminated trim frame behind poster */}
-          <mesh position={[0, 0, 0.012]} userData={{ lightGroup: 'shop' }}>
-            <boxGeometry args={[1.145, 1.905, 0.018]} />
-            <meshStandardMaterial
-              ref={verticalFrameMatRef}
-              color="#63451c"
-              emissive="#f4a428"
-              emissiveIntensity={0.45}
-              metalness={0.65}
-              roughness={0.28}
-            />
+          <mesh position={[0, 0, 0.028]}>
+            <planeGeometry args={[1.06, 1.82]} />
+            <meshBasicMaterial color="#a78358" toneMapped={false} />
           </mesh>
 
-          {/* Bottom warm golden LED edge glow strip matching reference board */}
-          <mesh position={[0, -0.925, 0.028]} userData={{ lightGroup: 'shop' }}>
-            <boxGeometry args={[1.06, 0.02, 0.022]} />
-            <meshStandardMaterial
-              color="#ffe9b8"
-              emissive="#f7ab30"
-              emissiveIntensity={1.65}
-              toneMapped={false}
-            />
-          </mesh>
-
-          {/* High-res Vertical Illuminated Menu Poster (1344x2304, zero glare matte readability) */}
           <mesh position={[0, 0, 0.03]}>
             <planeGeometry args={[1.04, 1.8]} />
-            <meshStandardMaterial
-              map={verticalMenuTexture}
-              emissiveMap={verticalMenuTexture}
-              emissive="#fff2db"
-              emissiveIntensity={0.62}
-              roughness={0.98}
-              metalness={0}
-              envMapIntensity={0.08}
-              toneMapped
-            />
+            <meshBasicMaterial map={verticalMenuTexture} toneMapped={false} />
           </mesh>
         </group>
 
