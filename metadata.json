@@ -1,0 +1,6 @@
+{
+  "name": "TeaStreet Café",
+  "description": "Photorealistic interactive 3D night entrance and courtyard experience for TeaStreet Café — Café, Snacks & Bites.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
