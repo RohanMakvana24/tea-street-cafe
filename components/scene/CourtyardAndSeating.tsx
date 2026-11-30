@@ -9,7 +9,7 @@ import {
   type TableFoodPreset,
 } from '@/lib/three/seatingSystem';
 import { getSharedSceneAssets } from '@/lib/three/sharedAssets';
-import { CourtyardLighting, CourtyardMarkings, CurvedGroupBench, RearCourtyardGate, SeatingCanopy } from './CourtyardDetails';
+import { CourtyardLighting, CourtyardLane, CurvedGroupBench, RearCourtyardGate, SeatingCanopy } from './CourtyardDetails';
 import { TropicalPlantCluster, WallSconce } from './EntranceArchitecture';
 import {
   HeroDiningTable,
@@ -420,7 +420,7 @@ export const CourtyardAndSeating = React.memo(function CourtyardAndSeating({
         <boxGeometry args={[16.6, 0.25, 34.4]} />
         <meshStandardMaterial {...concreteProps} />
       </mesh>
-      <CourtyardMarkings />
+      <CourtyardLane textures={textures} />
       <CurvedGroupBench textures={textures} />
       <CourtyardLighting />
       <SeatingCanopy start={-0.66} end={-6.85} textures={textures} />

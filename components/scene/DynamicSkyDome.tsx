@@ -108,15 +108,16 @@ export const DynamicSkyDome = React.memo(function DynamicSkyDome() {
           col += uSunGlow * (mieWide + mieTight) * (0.18 + 0.82 * uSunDiscIntensity);
           col += mix(uSunGlow, vec3(1.0, 0.99, 0.95), 0.7) * sunDisc;
 
-          // Lightweight drifting high-altitude soft white clouds (zero volumetric raymarching)
-          if (dir.y > 0.02 && uCloudOpacity > 0.01) {
+          // Lightweight drifting cloud bands, visible just above the horizon.
+          if (dir.y > 0.015 && uCloudOpacity > 0.01) {
             vec2 cloudUv = (dir.xz / (dir.y + 0.28)) * 0.95;
+            cloudUv *= vec2(0.8, 1.65);
             cloudUv += vec2(uTime * 0.006, uTime * 0.0025);
             float nMain = fbmClouds(cloudUv);
             float nWisp = fbmClouds(cloudUv * 1.85 + vec2(8.3, -3.4));
             float cloudField = nMain * 0.72 + nWisp * 0.28;
-            float mask = smoothstep(0.47, 0.76, cloudField);
-            float horizonFade = smoothstep(0.02, 0.18, dir.y) * smoothstep(0.98, 0.42, dir.y);
+            float mask = smoothstep(0.40, 0.68, cloudField);
+            float horizonFade = smoothstep(0.015, 0.12, dir.y) * (1.0 - smoothstep(0.46, 0.98, dir.y));
             float sunRim = pow(sunCos, 4.0) * 0.26 * uSunDiscIntensity;
             vec3 cloudBase = mix(mix(uMid, uCloudColor, 0.72), uCloudColor, smoothstep(0.47, 0.74, cloudField));
             vec3 litCloud = cloudBase + uSunGlow * sunRim;

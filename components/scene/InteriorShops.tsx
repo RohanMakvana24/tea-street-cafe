@@ -939,7 +939,7 @@ function ShopUnit({
       ))}
 
       {/* Architectural Dark Charcoal Wall Pier + Vertical Illuminated Menu Board + Gooseneck Lamp (+Z flank) */}
-      <group position={[xFront - 0.02, 0, 1.88]}>
+      <group position={isFrontTeaShop ? [xFront + 0.02, 0, 1.61] : [xFront - 0.02, 0, 1.88]}>
         {/* Matte dark architectural wall backing matching TeaStreet reference */}
         <mesh
           position={[-0.08, floorY + (roofY - floorY) / 2, 0]}

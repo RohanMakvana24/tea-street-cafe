@@ -6,44 +6,63 @@ import { getSharedSceneAssets } from '@/lib/three/sharedAssets';
 import { MetalGateLeaf } from './EntranceArchitecture';
 import type { TextureBundle } from '@/lib/three/textures';
 
-const CURB_SEGMENTS_PER_SIDE = 27;
-const LANE_DASH_COUNT = 23;
+const CURB_SEGMENTS_PER_SIDE = 26;
+const LANE_CENTER_X = -0.66;
+const LANE_WIDTH = 3.4;
+const LANE_START_Z = -2.22;
+const LANE_END_Z = -33.88;
+const LANE_LENGTH = LANE_START_Z - LANE_END_Z;
+const CURB_SEGMENT_LENGTH = LANE_LENGTH / CURB_SEGMENTS_PER_SIDE;
 
-export function CourtyardMarkings() {
+export function CourtyardLane({ textures }: { textures: TextureBundle }) {
   const curb = useRef<THREE.InstancedMesh>(null);
-  const stripe = useRef<THREE.InstancedMesh>(null);
   const shared = getSharedSceneAssets();
 
   useEffect(() => {
+    const mesh = curb.current;
+    if (!mesh) return;
     const transform = new THREE.Object3D();
+    const charcoal = new THREE.Color('#302d29');
+    const ochre = new THREE.Color('#c29532');
+    transform.scale.set(0.14, 0.074, CURB_SEGMENT_LENGTH);
+
     for (let i = 0; i < CURB_SEGMENTS_PER_SIDE * 2; i++) {
-      const left = i < CURB_SEGMENTS_PER_SIDE;
-      transform.position.set(left ? -3.27 : 1.85, 0.269, -1.02 - (i % CURB_SEGMENTS_PER_SIDE) * 1.23);
-      transform.scale.set(0.14, 0.074, 1.23);
+      const side = i < CURB_SEGMENTS_PER_SIDE ? -1 : 1;
+      const segment = i % CURB_SEGMENTS_PER_SIDE;
+      transform.position.set(
+        LANE_CENTER_X + side * LANE_WIDTH / 2,
+        0.269,
+        LANE_START_Z - (segment + 0.5) * CURB_SEGMENT_LENGTH
+      );
       transform.updateMatrix();
-      curb.current!.setMatrixAt(i, transform.matrix);
-      curb.current!.setColorAt(i, new THREE.Color(i % 2 ? '#302d29' : '#c29532'));
+      mesh.setMatrixAt(i, transform.matrix);
+      mesh.setColorAt(i, segment % 2 ? charcoal : ochre);
     }
-    for (let i = 0; i < LANE_DASH_COUNT; i++) {
-      transform.position.set(-0.66, 0.236, -1.35 - i * 1.43);
-      transform.scale.set(0.085, 0.002, 0.46);
-      transform.updateMatrix();
-      stripe.current!.setMatrixAt(i, transform.matrix);
-      stripe.current!.setColorAt(i, new THREE.Color(i % 3 ? '#d4cdbb' : '#aba395'));
-    }
-    curb.current!.computeBoundingSphere();
-    stripe.current!.computeBoundingSphere();
-  }, [shared]);
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, []);
 
   return (
-    <>
+    <group name="courtyard-single-lane">
+      <mesh
+        position={[LANE_CENTER_X, 0.238, (LANE_START_Z + LANE_END_Z) / 2]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
+      >
+        <planeGeometry args={[LANE_WIDTH, LANE_LENGTH]} />
+        <meshStandardMaterial
+          map={textures.slateColor}
+          bumpMap={textures.slateBump}
+          bumpScale={0.014}
+          color="#8f8880"
+          roughness={0.91}
+        />
+      </mesh>
       <instancedMesh ref={curb} args={[shared.unitBox, undefined, CURB_SEGMENTS_PER_SIDE * 2]} receiveShadow>
         <meshStandardMaterial roughness={0.94} />
       </instancedMesh>
-      <instancedMesh ref={stripe} args={[shared.unitBox, undefined, LANE_DASH_COUNT]} receiveShadow>
-        <meshStandardMaterial roughness={1} />
-      </instancedMesh>
-    </>
+    </group>
   );
 }
 

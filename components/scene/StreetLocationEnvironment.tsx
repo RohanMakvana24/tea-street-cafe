@@ -671,8 +671,6 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
   const medianBlockRef = useRef<THREE.InstancedMesh>(null);
   const roadDashInstRef = useRef<THREE.InstancedMesh>(null);
   const zebraInstRef = useRef<THREE.InstancedMesh>(null);
-  const roadTreeTrunkRef = useRef<THREE.InstancedMesh>(null);
-  const roadTreeCanopyRef = useRef<THREE.InstancedMesh>(null);
   const trafficGroupRef = useRef<THREE.Group>(null);
   const pedestriansGroupRef = useRef<THREE.Group>(null);
   const vehicleRefs = useRef<Array<THREE.Group | null>>([]);
@@ -1146,50 +1144,6 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
       zebraInstRef.current.computeBoundingSphere();
     }
 
-    if (roadTreeTrunkRef.current && roadTreeCanopyRef.current) {
-      const roadTrees: Array<[number, number, number]> = [
-        [-31, 16.4, 1.05],
-        [-16.5, 16.4, 0.95],
-        [-3.5, 16.5, 0.92],
-        [14.2, 16.8, 0.88],
-        [34.5, 16.4, 1.0],
-        [18.55, -12.8, 1.08],
-      ];
-      const crownOffsets: Array<[number, number, number, number]> = [
-        [0, 4.1, 0, 2.3],
-        [0.85, 3.75, 0.5, 1.75],
-        [-0.8, 3.8, -0.45, 1.8],
-        [0.2, 4.7, -0.35, 1.65],
-      ];
-      const canopyCol = new THREE.Color();
-      let cIdx = 0;
-      roadTrees.forEach(([tx, tz, sc], i) => {
-        dummy.position.set(tx, 0.09 + 1.85 * sc, tz);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(sc, sc, sc);
-        dummy.updateMatrix();
-        roadTreeTrunkRef.current!.setMatrixAt(i, dummy.matrix);
-
-        crownOffsets.forEach(([cx, cy, cz, cs], j) => {
-          dummy.position.set(tx + cx * sc, 0.09 + cy * sc, tz + cz * sc);
-          dummy.rotation.set(0.25 * j, j * 1.2, 0.15);
-          dummy.scale.setScalar(cs * 0.55 * sc);
-          dummy.updateMatrix();
-          roadTreeCanopyRef.current!.setMatrixAt(cIdx, dummy.matrix);
-          canopyCol.set(j % 2 === 0 ? '#346326' : '#4a7f32');
-          roadTreeCanopyRef.current!.setColorAt(cIdx, canopyCol);
-          cIdx++;
-        });
-      });
-      roadTreeTrunkRef.current.instanceMatrix.needsUpdate = true;
-      roadTreeCanopyRef.current.instanceMatrix.needsUpdate = true;
-      if (roadTreeCanopyRef.current.instanceColor) {
-        roadTreeCanopyRef.current.instanceColor.needsUpdate = true;
-      }
-      roadTreeTrunkRef.current.computeBoundingSphere();
-      roadTreeCanopyRef.current.computeBoundingSphere();
-    }
-
     if (bollardRef.current) {
       bollardCoords.forEach(([bx, bz], i) => {
         dummy.position.set(bx, 0.42, bz);
@@ -1420,33 +1374,6 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
           opacity={0.42}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
-        />
-      </instancedMesh>
-
-      {/* 7. Instanced Roadside Urban Trees (30 meshes -> 2 draw calls) */}
-      <instancedMesh
-        ref={roadTreeTrunkRef}
-        args={[undefined, undefined, 6]}
-      >
-        <cylinderGeometry args={[0.13, 0.21, 3.7, 7]} />
-        <meshStandardMaterial
-          map={textures.barkColor}
-          bumpMap={textures.barkBump}
-          bumpScale={0.025}
-          roughness={0.9}
-          metalness={0.02}
-        />
-      </instancedMesh>
-      <instancedMesh
-        ref={roadTreeCanopyRef}
-        args={[undefined, undefined, 24]}
-        receiveShadow
-      >
-        <dodecahedronGeometry args={[1, 1]} />
-        <meshStandardMaterial
-          roughness={0.82}
-          metalness={0.02}
-          envMapIntensity={0.22}
         />
       </instancedMesh>
 

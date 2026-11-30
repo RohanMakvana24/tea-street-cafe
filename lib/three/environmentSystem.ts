@@ -102,41 +102,41 @@ export const ENVIRONMENT_PRESETS: Record<TimeOfDayMode, EnvironmentPreset> = {
   },
   sunset: {
     mode: 'sunset',
-    backgroundColor: '#734549',
-    skyZenith: '#1e2c54',
-    skyMid: '#944f66',
-    skyHorizon: '#f2a261',
-    sunGlowColor: '#ffd289',
-    cloudColor: '#ffc89b',
-    cloudOpacity: 0.52,
-    starOpacity: 0.08,
-    sunDiscIntensity: 0.96,
+    backgroundColor: '#45394d',
+    skyZenith: '#202745',
+    skyMid: '#674963',
+    skyHorizon: '#bd805f',
+    sunGlowColor: '#e9ad82',
+    cloudColor: '#a9758a',
+    cloudOpacity: 0.68,
+    starOpacity: 0.0,
+    sunDiscIntensity: 0.26,
     sunPosition: [-26, 9.5, 20],
     sunColor: '#ffaa5c',
-    sunIntensity: 1.85,
-    hemiSkyColor: '#e69b75',
+    sunIntensity: 1.12,
+    hemiSkyColor: '#a78aa2',
     hemiGroundColor: '#553a28',
-    hemiIntensity: 0.68,
+    hemiIntensity: 0.63,
     envIntensity: 0.44,
     exposure: 0.99,
-    bloomIntensity: 0.26,
+    bloomIntensity: 0.24,
     vignetteDarkness: 0.26,
-    fogColor: '#8d5b4c',
+    fogColor: '#634c56',
     fogDensity: 0.0092,
     fogDensitySec6: 0.0062,
     lights: {
-      entrance: 0.62,
-      shop: 0.72,
-      decorative: 0.62,
+      entrance: 0.96,
+      shop: 0.82,
+      decorative: 0.88,
       streetlight: 0.55,
-      lantern: 0.68,
-      signage: 0.78,
-      window: 0.58,
+      lantern: 0.92,
+      signage: 0.93,
+      window: 0.72,
       route: 0.98,
     },
     windowTint: '#c29972',
     outerGroundColor: '#3a3430',
-    motesOpacity: 0.52,
+    motesOpacity: 0.12,
   },
   night: {
     mode: 'night',
@@ -282,6 +282,7 @@ function isValidMode(v: unknown): v is TimeOfDayMode {
   return v === 'day' || v === 'sunset' || v === 'night';
 }
 
+const DEFAULT_TIME_OF_DAY: TimeOfDayMode = 'sunset';
 const TRANSITION_DURATION_SEC = 2.4;
 const REDUCED_MOTION_DURATION_SEC = 0.35;
 
@@ -290,10 +291,10 @@ const REDUCED_MOTION_DURATION_SEC = 0.35;
  * - Drives all 3D sky, sun, shadows, fog, exposure, bloom, and artificial light groups
  *   from a single smooth progress scalar [0..1] with zero per-frame heap allocations.
  * - Rapidly switching modes smoothly redirects from the exact in-flight interpolated values.
- * - Persists user selection to localStorage while keeping Night as the first-visit default.
+ * - Persists user selection to localStorage while using Sunset as the first-visit default.
  */
 class TeaStreetEnvironmentController {
-  private mode: TimeOfDayMode = 'night';
+  private mode: TimeOfDayMode = DEFAULT_TIME_OF_DAY;
   private listeners = new Set<() => void>();
   private hydrated = false;
 
@@ -316,9 +317,9 @@ class TeaStreetEnvironmentController {
       sunset: createStateFromPreset(ENVIRONMENT_PRESETS.sunset),
       night: createStateFromPreset(ENVIRONMENT_PRESETS.night),
     };
-    this.fromState = createStateFromPreset(ENVIRONMENT_PRESETS.night);
-    this.toState = createStateFromPreset(ENVIRONMENT_PRESETS.night);
-    this.current = createStateFromPreset(ENVIRONMENT_PRESETS.night);
+    this.fromState = createStateFromPreset(ENVIRONMENT_PRESETS[DEFAULT_TIME_OF_DAY]);
+    this.toState = createStateFromPreset(ENVIRONMENT_PRESETS[DEFAULT_TIME_OF_DAY]);
+    this.current = createStateFromPreset(ENVIRONMENT_PRESETS[DEFAULT_TIME_OF_DAY]);
   }
 
   public getMode(): TimeOfDayMode {
@@ -466,7 +467,7 @@ class TeaStreetEnvironmentController {
 
 export const environmentController = new TeaStreetEnvironmentController();
 
-const getServerMode = (): TimeOfDayMode => 'night';
+const getServerMode = (): TimeOfDayMode => DEFAULT_TIME_OF_DAY;
 const getClientMode = (): TimeOfDayMode => environmentController.getMode();
 
 /**

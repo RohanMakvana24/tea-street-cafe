@@ -52,8 +52,8 @@ export const CAMERA_WAYPOINTS: Record<CameraSectionId, CameraWaypoint> = {
   hero: {
     id: 'hero',
     position: [0.0, 2.34, 10.65],
-    lookAt: [0.0, 2.38, -4.5],
-    fov: 46,
+    lookAt: [0.0, 2.53, -4.5],
+    fov: 44.5,
   },
   // Mid-entrance threshold passing cleanly between the open gates under the arch
   archway: {
@@ -79,8 +79,8 @@ export const CAMERA_WAYPOINTS: Record<CameraSectionId, CameraWaypoint> = {
   // Section 03 — Stop 01 Menu Zoom: Close-up angle directly onto Shop 01 vertical illuminated Menu Board
   shopTeaMenu: {
     id: 'shopTeaMenu',
-    position: [-0.9, 1.83, -7.495],
-    lookAt: [-3.49, 1.83, -7.495],
+    position: [-0.9, 1.83, -7.765],
+    lookAt: [-3.45, 1.83, -7.765],
     fov: 46.5,
   },
   // Section 03 — Stop 02: Pizza & Snacks counter & vertical menu wall framed on the left
@@ -265,7 +265,7 @@ export interface SceneAnimationState {
    *  16.0 -> 20.0 : Section 07 Return Approach -> Open Gates Courtyard Glide -> Tea Table Close-Up -> Footer Settle
    */
   cameraTimeline: number;
-  /** Target gate opening progress (0 = ~87% closed resting posture, 1 = wide open inward) */
+  /** Target gate opening progress (0 = fully closed, 1 = wide open inward) */
   gateProgress: number;
   /** Independent physical hinged awning opening progress [Shop 1, Shop 2, Shop 3] in [0..1] */
   awningProgress: [number, number, number];
@@ -339,7 +339,7 @@ export const sceneState: SceneAnimationState = {
   onSelectShopBoard: null,
 };
 
-export const GATE_REST_ANGLE = THREE.MathUtils.degToRad(12);
+export const GATE_REST_ANGLE = 0;
 export const GATE_OPEN_ANGLE = THREE.MathUtils.degToRad(88);
 
 /**

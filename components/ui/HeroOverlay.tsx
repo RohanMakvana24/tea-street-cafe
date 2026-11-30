@@ -29,7 +29,7 @@ export function HeroOverlay({
     timeOfDay === 'day'
       ? 'opacity-100'
       : timeOfDay === 'sunset'
-        ? 'opacity-55'
+        ? 'opacity-80'
         : 'opacity-0';
 
   return (
@@ -91,7 +91,9 @@ export function HeroOverlay({
           transition={{ duration: 0.7, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
           className="mt-1.5 font-[var(--font-jakarta)] text-[11px] font-medium tracking-[0.3em] text-[#ece3d5] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] sm:mt-2 sm:text-xs"
         >
-          CAFÉ &nbsp;•&nbsp; SNACKS &nbsp;•&nbsp; BITES
+          CAFÉ <span className="mx-1.5 text-[#edab47]" aria-hidden="true">•</span>
+          SNACKS <span className="mx-1.5 text-[#edab47]" aria-hidden="true">•</span>
+          BITES
         </motion.p>
 
         {/* Primary CTA Button */}

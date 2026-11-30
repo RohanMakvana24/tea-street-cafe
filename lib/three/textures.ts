@@ -1302,16 +1302,18 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
   }
 
   // 14. Realistic Botanical Compound Leaf Sprig (Alpha-Cutout Canopy Foliage)
-  const [lfC, lfCtx] = makeCanvas(256, 256);
+  const [lfC, lfCtx] = makeCanvas(512, 512);
   {
-    lfCtx.clearRect(0, 0, 256, 256);
-    // Slender central twig
-    lfCtx.strokeStyle = '#334022';
-    lfCtx.lineWidth = 4;
-    lfCtx.beginPath();
-    lfCtx.moveTo(128, 248);
-    lfCtx.quadraticCurveTo(125, 130, 128, 26);
-    lfCtx.stroke();
+    lfCtx.clearRect(0, 0, 512, 512);
+    const drawStem = () => {
+      // Slender central twig
+      lfCtx.strokeStyle = '#334022';
+      lfCtx.lineWidth = 4;
+      lfCtx.beginPath();
+      lfCtx.moveTo(128, 248);
+      lfCtx.quadraticCurveTo(125, 130, 128, 26);
+      lfCtx.stroke();
+    };
 
     const drawLeaf = (
       cx: number,
@@ -1346,8 +1348,9 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
       lfCtx.restore();
     };
 
-    // Paired botanical compound leaflets (like tropical neem/ashoka/ficus canopy)
-    drawLeaf(128, 42, 62, 18, 0, 10);
+    // Neem occupies the top-left tile.
+    drawStem();
+    drawLeaf(128, 60, 56, 18, 0, 10);
     drawLeaf(126, 76, 68, 19, -0.78, 4);
     drawLeaf(130, 76, 68, 19, 0.78, -4);
     drawLeaf(126, 120, 76, 21, -0.96, 8);
@@ -1356,6 +1359,63 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
     drawLeaf(130, 168, 74, 21, 1.08, 6);
     drawLeaf(127, 212, 62, 18, -1.18, -8);
     drawLeaf(129, 212, 62, 18, 1.18, -2);
+
+    // Ficus has shorter, rounder leaves on closely spaced side shoots.
+    lfCtx.save();
+    lfCtx.translate(256, 0);
+    drawStem();
+    drawLeaf(128, 63, 58, 27, 0.12, 5);
+    for (let i = 0; i < 4; i++) {
+      const y = 82 + i * 43;
+      drawLeaf(126, y, 68 + i * 2, 29, -0.88 - i * 0.12, i * 3);
+      drawLeaf(130, y + 9, 64 + i * 2, 27, 0.82 + i * 0.11, -i * 2);
+    }
+    lfCtx.restore();
+
+    // Tropical almond leaves cluster at the end of the shoot.
+    lfCtx.save();
+    lfCtx.translate(0, 256);
+    lfCtx.strokeStyle = '#4a5130';
+    lfCtx.lineWidth = 4;
+    lfCtx.beginPath();
+    lfCtx.moveTo(128, 248);
+    lfCtx.quadraticCurveTo(121, 187, 128, 133);
+    lfCtx.stroke();
+    drawLeaf(128, 135, 115, 37, -0.09, 5);
+    drawLeaf(126, 143, 106, 36, -0.81, -2);
+    drawLeaf(130, 146, 108, 37, 0.75, 4);
+    drawLeaf(126, 160, 93, 35, -1.47, 0);
+    drawLeaf(130, 165, 95, 37, 1.42, 8);
+    drawLeaf(125, 183, 80, 31, -2.02, -3);
+    drawLeaf(130, 183, 81, 32, 1.99, -1);
+    lfCtx.restore();
+    // A single heart-shaped climbing leaf, with its stem rooted at the atlas pivot.
+    lfCtx.save();
+    lfCtx.translate(256, 256);
+    lfCtx.strokeStyle = '#52692e';
+    lfCtx.lineWidth = 6;
+    lfCtx.beginPath();
+    lfCtx.moveTo(128, 248);
+    lfCtx.quadraticCurveTo(121, 192, 128, 145);
+    lfCtx.stroke();
+    const vineGradient = lfCtx.createLinearGradient(67, 158, 174, 39);
+    vineGradient.addColorStop(0, '#447339');
+    vineGradient.addColorStop(1, '#a6be58');
+    lfCtx.fillStyle = vineGradient;
+    lfCtx.beginPath();
+    lfCtx.moveTo(128, 156);
+    lfCtx.bezierCurveTo(57, 191, 43, 105, 83, 64);
+    lfCtx.quadraticCurveTo(109, 38, 128, 16);
+    lfCtx.quadraticCurveTo(150, 45, 176, 68);
+    lfCtx.bezierCurveTo(217, 112, 192, 191, 128, 156);
+    lfCtx.fill();
+    lfCtx.strokeStyle = 'rgba(205, 223, 126, 0.62)';
+    lfCtx.lineWidth = 2.5;
+    lfCtx.beginPath();
+    lfCtx.moveTo(128, 157);
+    lfCtx.quadraticCurveTo(135, 97, 128, 28);
+    lfCtx.stroke();
+    lfCtx.restore();
   }
   const leafSprig = track(
     configureTexture(lfC, { srgb: true, clamp: true, anisotropy: aniso })

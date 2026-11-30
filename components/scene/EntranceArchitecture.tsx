@@ -270,18 +270,21 @@ function PlanterPebbles() {
   );
 }
 
+const GATE_HINGE_OFFSET = 3.12;
+
 /** Single multi-part architectural black metal gate leaf pivoted accurately on its hinge jamb */
 export function MetalGateLeaf({
   side,
   gateRef,
   openAngle = GATE_REST_ANGLE,
+  leafWidth = 2.92,
 }: {
   side: 'left' | 'right';
   gateRef?: React.RefObject<THREE.Group | null>;
   openAngle?: number;
+  leafWidth?: number;
 }) {
   const dir = side === 'left' ? 1 : -1;
-  const leafWidth = 2.92;
   const leafHeight = 2.96;
   const verticalWires = 54;
   const horizontalWires = 52;
@@ -307,9 +310,9 @@ export function MetalGateLeaf({
     }
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
-  }, [dir]);
+  }, [dir, leafWidth]);
 
-  const pivotX = side === 'left' ? -3.12 : 3.12;
+  const pivotX = -dir * GATE_HINGE_OFFSET;
   const initialAngle = dir * openAngle;
 
   return (
@@ -345,7 +348,7 @@ export function MetalGateLeaf({
         />
         {/* Center meeting vertical stile */}
         <mesh
-          position={[dir * (leafWidth - 0.05), leafHeight / 2, 0]}
+          position={[dir * (leafWidth - 0.041), leafHeight / 2, 0]}
           geometry={shared.unitBox}
           scale={[0.082, leafHeight, 0.082]}
           material={shared.matteBlackSteel}
@@ -426,8 +429,8 @@ function EntranceLightFrame() {
       <mesh position={[0, 4.25, 0]} scale={[6.86, 0.13, 0.14]}
         geometry={shared.unitBox} material={shared.matteBlackSteel} castShadow />
       <mesh position={[0, 4.2, 0.076]} userData={{ lightGroup: 'entrance' }}>
-        <boxGeometry args={[6.62, 0.045, 0.04]} />
-        <meshStandardMaterial color="#fff1d1" emissive="#ffca80" emissiveIntensity={2.1} />
+        <boxGeometry args={[6.62, 0.022, 0.04]} />
+        <meshStandardMaterial color="#9e764e" emissive="#d69851" emissiveIntensity={0.62} />
       </mesh>
     </group>
   );
@@ -712,7 +715,7 @@ export const EntranceArchitecture = React.memo(function EntranceArchitecture({
         </mesh>
       </group>
       {/* Left planter lantern & tropical greenery (warm bounce covered by consolidated left uplight) */}
-      <PlanterLantern position={[-5.55, 0.91, 0.88]} />
+      <PlanterLantern position={[-5.55, 0.91, 0.88]} withLight />
       <TropicalPlantCluster position={[-7.55, 0.91, 0.65]} scale={1.15} seed={11} variant="broad" />
       <TropicalPlantCluster position={[-6.45, 0.91, 0.56]} scale={0.95} seed={14} variant="broad" />
       <TropicalPlantCluster position={[-4.75, 0.91, 0.68]} scale={0.95} seed={19} variant="fern" />
@@ -736,7 +739,7 @@ export const EntranceArchitecture = React.memo(function EntranceArchitecture({
         </mesh>
       </group>
       {/* Right planter lanterns (2) & tropical greenery */}
-      <PlanterLantern position={[4.95, 0.91, 0.92]} />
+      <PlanterLantern position={[4.95, 0.91, 0.92]} withLight />
       <PlanterLantern position={[7.45, 0.91, 0.92]} />
       <TropicalPlantCluster position={[3.92, 0.91, 0.64]} scale={1.06} seed={23} variant="broad" />
       <TropicalPlantCluster position={[5.78, 0.91, 0.64]} scale={0.94} seed={29} variant="fern" />
@@ -764,8 +767,8 @@ export const EntranceArchitecture = React.memo(function EntranceArchitecture({
       </group>
 
       {/* 9. Two Realistic Black Metal Hinged Entrance Gates */}
-      <MetalGateLeaf side="left" gateRef={leftGateRef} />
-      <MetalGateLeaf side="right" gateRef={rightGateRef} />
+      <MetalGateLeaf side="left" gateRef={leftGateRef} leafWidth={GATE_HINGE_OFFSET} />
+      <MetalGateLeaf side="right" gateRef={rightGateRef} leafWidth={GATE_HINGE_OFFSET} />
     </group>
   );
 });
