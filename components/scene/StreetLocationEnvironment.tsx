@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef } from 'react';
+import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { TextureBundle } from '@/lib/three/textures';
@@ -34,7 +35,7 @@ interface StreetLampSpec {
 }
 
 interface VehicleSpec {
-  kind: 'car' | 'scooter';
+  kind: 'car' | 'motorcycle' | 'scooter';
   axis: 'x' | 'z';
   lanePos: number;
   dir: 1 | -1;
@@ -42,7 +43,7 @@ interface VehicleSpec {
   initialOffset: number;
   spanMin: number;
   spanMax: number;
-  bodyColor: string;
+  bodyColor?: string;
 }
 
 interface PedestrianSpec {
@@ -446,189 +447,91 @@ function InstancedUrbanBuildings({
  * Composite multi-part night car (chassis, tapered greenhouse, dark glass, 4 wheels,
  * warm twin headlights, crisp red taillights, and soft headlight asphalt wash).
  */
-function NightUrbanCar({
+const VEHICLE_MODELS = {
+  car: { url: '/models/vehicles/nissan-gtr.glb', length: 4.25, yaw: 0 },
+  motorcycle: { url: '/models/vehicles/motorcycle.glb', length: 1.85, yaw: Math.PI },
+  scooter: { url: '/models/vehicles/vespa.glb', length: 1.72, yaw: 0 },
+};
+
+function StreetVehicleModel({
+  kind,
   bodyColor,
-  headlightTex,
-}: {
-  bodyColor: string;
-  headlightTex: THREE.CanvasTexture;
-}) {
-  return (
-    <group>
-      {/* Lower body hull */}
-      <mesh position={[0, 0.44, 0]}>
-        <boxGeometry args={[1.68, 0.48, 3.85]} />
-        <meshStandardMaterial
-          color={bodyColor}
-          metalness={0.65}
-          roughness={0.34}
-        />
-      </mesh>
-      {/* Upper cabin greenhouse */}
-      <mesh position={[0, 0.86, -0.14]}>
-        <boxGeometry args={[1.44, 0.42, 1.95]} />
-        <meshStandardMaterial
-          color={bodyColor}
-          metalness={0.62}
-          roughness={0.36}
-        />
-      </mesh>
-      {/* Dark tinted front/rear/side glass strip */}
-      <mesh position={[0, 0.86, -0.14]}>
-        <boxGeometry args={[1.47, 0.32, 1.82]} />
-        <meshStandardMaterial
-          color="#0e141f"
-          metalness={0.82}
-          roughness={0.18}
-        />
-      </mesh>
-      {/* 4 Wheels */}
-      {[
-        [-0.82, 0.26, 1.18],
-        [0.82, 0.26, 1.18],
-        [-0.82, 0.26, -1.18],
-        [0.82, 0.26, -1.18],
-      ].map(([wx, wy, wz], idx) => (
-        <mesh key={idx} position={[wx, wy, wz]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.26, 0.26, 0.18, 12]} />
-          <meshStandardMaterial color="#121417" roughness={0.88} />
-        </mesh>
-      ))}
-      {/* Twin warm LED headlights (+Z front) */}
-      {[-0.56, 0.56].map((hx, idx) => (
-        <mesh key={idx} position={[hx, 0.48, 1.935]} userData={{ lightGroup: 'streetlight' }}>
-          <boxGeometry args={[0.32, 0.13, 0.04]} />
-          <meshStandardMaterial
-            color="#fff4da"
-            emissive="#ffd788"
-            emissiveIntensity={1.55}
-            toneMapped={false}
-          />
-        </mesh>
-      ))}
-      {/* Twin red taillights (-Z rear) */}
-      {[-0.58, 0.58].map((tx, idx) => (
-        <mesh key={idx} position={[tx, 0.5, -1.935]} userData={{ lightGroup: 'streetlight' }}>
-          <boxGeometry args={[0.34, 0.12, 0.04]} />
-          <meshStandardMaterial
-            color="#ff4c4c"
-            emissive="#d92424"
-            emissiveIntensity={1.38}
-            toneMapped={false}
-          />
-        </mesh>
-      ))}
-      {/* Soft warm headlight throw pool on asphalt ahead */}
-      <mesh
-        position={[0, 0.025, 4.15]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        userData={{ lightGroup: 'streetlight' }}
-      >
-        <planeGeometry args={[2.9, 4.6]} />
-        <meshBasicMaterial
-          map={headlightTex}
-          transparent
-          opacity={0.34}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-        />
-      </mesh>
-    </group>
-  );
+}: Pick<VehicleSpec, 'kind' | 'bodyColor'>) {
+  const { url, length, yaw } = VEHICLE_MODELS[kind];
+  const { scene } = useGLTF(url);
+  const { model, paint } = useMemo(() => {
+    const model = scene.clone(true);
+    const paint = new Map<THREE.MeshStandardMaterial, THREE.MeshStandardMaterial>();
+    model.rotation.y = yaw;
+    const bounds = new THREE.Box3().setFromObject(model);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const scale = length / (bounds.max.z - bounds.min.z);
+    model.scale.setScalar(scale);
+    model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+
+    if (bodyColor) {
+      model.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        const material = object.material;
+        if (!(material instanceof THREE.MeshStandardMaterial) || !material.name.startsWith('chasis')) return;
+        let tinted = paint.get(material);
+        if (!tinted) {
+          tinted = material.clone();
+          tinted.color.set(bodyColor);
+          paint.set(material, tinted);
+        }
+        object.material = tinted;
+      });
+    }
+
+    return { model, paint };
+  }, [scene, length, yaw, bodyColor]);
+
+  useEffect(() => () => {
+    paint.forEach((material) => material.dispose());
+  }, [paint]);
+
+  return <primitive object={model} />;
 }
 
-/** Composite multi-part Indian urban commuter scooter with rider silhouette */
-function NightUrbanScooter({
+function StreetVehicle({
+  kind,
   bodyColor,
   headlightTex,
-  parked = false,
-}: {
-  bodyColor: string;
-  headlightTex: THREE.CanvasTexture;
-  parked?: boolean;
-}) {
+}: Pick<VehicleSpec, 'kind' | 'bodyColor'> & { headlightTex?: THREE.CanvasTexture }) {
+  const car = kind === 'car';
   return (
-    <group>
-      {/* Scooter body & front apron */}
-      <mesh position={[0, 0.48, -0.1]}>
-        <boxGeometry args={[0.46, 0.42, 1.42]} />
-        <meshStandardMaterial
-          color={bodyColor}
-          metalness={0.5}
-          roughness={0.38}
-        />
-      </mesh>
-      <mesh position={[0, 0.78, 0.48]} rotation={[-0.22, 0, 0]}>
-        <boxGeometry args={[0.36, 0.62, 0.16]} />
-        <meshStandardMaterial
-          color={bodyColor}
-          metalness={0.5}
-          roughness={0.38}
-        />
-      </mesh>
-      {/* Front & rear wheels */}
-      {[0.58, -0.58].map((wz, i) => (
-        <mesh key={i} position={[0, 0.22, wz]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.22, 0.22, 0.11, 10]} />
-          <meshStandardMaterial color="#131519" roughness={0.9} />
-        </mesh>
-      ))}
-      {parked ? (
-        <group>
-          <mesh position={[0, 0.75, -0.26]}>
-            <boxGeometry args={[0.39, 0.13, 0.63]} />
-            <meshStandardMaterial color="#202126" roughness={0.86} />
+    <React.Suspense fallback={null}>
+      <StreetVehicleModel kind={kind} bodyColor={bodyColor} />
+      {!car && headlightTex && (
+        <group position={[0, 0.7, -0.12]} rotation={[0.36, 0, 0]}>
+          <mesh position={[0, 0.26, 0]}>
+            <capsuleGeometry args={[0.16, 0.38, 4, 8]} />
+            <meshStandardMaterial color="#252830" roughness={0.85} />
           </mesh>
-          <mesh position={[0, 1.06, 0.5]}>
-            <boxGeometry args={[0.61, 0.06, 0.09]} />
-            <meshStandardMaterial color="#24262a" roughness={0.82} />
+          <mesh position={[0, 0.65, 0.02]}>
+            <sphereGeometry args={[0.14, 10, 10]} />
+            <meshStandardMaterial color="#1c212b" roughness={0.4} />
           </mesh>
         </group>
-      ) : <group>
-      {/* Rider silhouette (torso + helmet) */}
-      <mesh position={[0, 1.04, -0.08]} rotation={[0.14, 0, 0]}>
-        <capsuleGeometry args={[0.17, 0.42, 4, 8]} />
-        <meshStandardMaterial color="#252c38" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 1.46, 0.0]}>
-        <sphereGeometry args={[0.14, 10, 10]} />
-        <meshStandardMaterial color="#1c212b" roughness={0.4} metalness={0.35} />
-      </mesh>
-      </group>}
-      {/* Warm headlamp + red tail lamp */}
-      <mesh position={[0, 0.96, 0.59]} userData={{ lightGroup: 'streetlight' }}>
-        <boxGeometry args={[0.16, 0.11, 0.05]} />
-        <meshStandardMaterial
-          color="#fff4db"
-          emissive="#ffd788"
-          emissiveIntensity={parked ? 0 : 1.45}
-          toneMapped={false}
-        />
-      </mesh>
-      <mesh position={[0, 0.62, -0.82]} userData={{ lightGroup: 'streetlight' }}>
-        <boxGeometry args={[0.16, 0.08, 0.04]} />
-        <meshStandardMaterial
-          color="#ff4848"
-          emissive="#d62323"
-          emissiveIntensity={parked ? 0 : 1.3}
-          toneMapped={false}
-        />
-      </mesh>
-      <mesh
-        position={[0, 0.024, 2.4]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        userData={{ lightGroup: 'streetlight' }}
-      >
-        <planeGeometry args={[1.6, 2.8]} />
-        <meshBasicMaterial
-          map={headlightTex}
-          transparent
-          opacity={0.28}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-        />
-      </mesh>
-    </group>
+      )}
+      {headlightTex && (
+        <mesh
+          position={[0, 0.025, car ? 4.35 : 2.4]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          userData={{ lightGroup: 'streetlight' }}
+        >
+          <planeGeometry args={car ? [2.9, 4.6] : [1.6, 2.8]} />
+          <meshBasicMaterial
+            map={headlightTex}
+            transparent
+            opacity={car ? 0.34 : 0.28}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
+    </React.Suspense>
   );
 }
 
@@ -1055,7 +958,7 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
     return list;
   }, []);
 
-  // Subtle animated urban vehicles (cars + scooters cruising calmly along lanes)
+  // Subtle animated urban vehicles (cars + motorcycles cruising calmly along lanes)
   const vehicles = useMemo<VehicleSpec[]>(
     () => [
       {
@@ -1081,7 +984,7 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
         bodyColor: '#c8cdd4',
       },
       {
-        kind: 'scooter',
+        kind: 'motorcycle',
         axis: 'x',
         lanePos: 4.6,
         dir: -1,
@@ -1089,10 +992,9 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
         initialOffset: -12,
         spanMin: -54,
         spanMax: 56,
-        bodyColor: '#3f5266',
       },
       {
-        kind: 'scooter',
+        kind: 'motorcycle',
         axis: 'x',
         lanePos: 12.2,
         dir: 1,
@@ -1100,7 +1002,6 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
         initialOffset: 28,
         spanMin: -54,
         spanMax: 56,
-        bodyColor: '#4d6155',
       },
     ],
     []
@@ -1549,9 +1450,19 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
         />
       </instancedMesh>
 
-      {[-6.9, -5.6, 5.1, 6.5].map((x, i) => (
-        <group key={x} position={[x, 0.12, 1.58]} rotation={[0, 0.47 + (i % 2) * 0.11, -0.09]}>
-          <NightUrbanScooter bodyColor={i === 2 ? '#665450' : '#242a32'} headlightTex={headlightTex} parked />
+      {/* Park close to and along the planter, leaving a clear strip on the sidewalk. */}
+      {([
+        [-8.05, 'scooter'],
+        [-5.85, 'motorcycle'],
+        [5.85, 'scooter'],
+        [8.05, 'motorcycle'],
+      ] as const).map(([x, kind]) => (
+        <group key={x} position={[x, 0.09, 2.03]} rotation={[0, x < 0 ? -1.35 : 1.35, 0]}>
+          <StreetVehicle kind={kind} />
+          <mesh position={[0, 0.003, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.82, 1.95]} />
+            <meshBasicMaterial map={textures.contactShadow} transparent opacity={0.6} depthWrite={false} />
+          </mesh>
         </group>
       ))}
 
@@ -1564,17 +1475,11 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
               vehicleRefs.current[i] = el;
             }}
           >
-            {v.kind === 'car' ? (
-              <NightUrbanCar
-                bodyColor={v.bodyColor}
-                headlightTex={headlightTex}
-              />
-            ) : (
-              <NightUrbanScooter
-                bodyColor={v.bodyColor}
-                headlightTex={headlightTex}
-              />
-            )}
+            <StreetVehicle
+              kind={v.kind}
+              bodyColor={v.bodyColor}
+              headlightTex={headlightTex}
+            />
           </group>
         ))}
       </group>
