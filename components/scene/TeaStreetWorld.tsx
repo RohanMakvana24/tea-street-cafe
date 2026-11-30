@@ -74,14 +74,17 @@ const AmbientWarmMotes = React.memo(function AmbientWarmMotes() {
 
   const motes = useMemo(
     () =>
-      Array.from({ length: count }, (_, i) => ({
-        x: Math.sin(i * 12.7) * 6.2,
-        y: 1.2 + ((i * 0.37) % 4.6),
-        z: 3.5 - ((i * 1.43) % 24.0),
-        speed: 0.25 + (i % 5) * 0.07,
-        phase: i * 1.31,
-        scale: 0.012 + (i % 3) * 0.007,
-      })),
+      Array.from({ length: count }, (_, i) => {
+        const rawX = Math.sin(i * 12.7) * 6.2;
+        return {
+          x: rawX < -0.4 ? Math.abs(rawX) * 0.9 : rawX,
+          y: 1.2 + ((i * 0.37) % 4.6),
+          z: 3.5 - ((i * 1.43) % 24.0),
+          speed: 0.25 + (i % 5) * 0.07,
+          phase: i * 1.31,
+          scale: 0.012 + (i % 3) * 0.007,
+        };
+      }),
     []
   );
 

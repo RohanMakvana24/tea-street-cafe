@@ -849,19 +849,21 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
   ) => {
     const W = 896;
     const H = 1536;
-    const [c, ctx] = makeCanvas(W, H);
+    const RES = 1.5;
+    const [c, ctx] = makeCanvas(Math.round(W * RES), Math.round(H * RES));
+    ctx.scale(RES, RES);
 
-    // Rich deep matte charcoal slate backdrop with subtle warm depth vignette
+    // Rich deep matte charcoal slate backdrop with high-contrast depth vignette
     const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.25, 80, W * 0.5, H * 0.52, H * 0.72);
-    bgGrad.addColorStop(0, '#18191e');
-    bgGrad.addColorStop(0.6, '#111216');
-    bgGrad.addColorStop(1, '#090a0d');
+    bgGrad.addColorStop(0, '#13151a');
+    bgGrad.addColorStop(0.6, '#0c0d11');
+    bgGrad.addColorStop(1, '#07080b');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
     // Subtle dark botanical corner leaf silhouettes matching reference aesthetic
     ctx.save();
-    ctx.strokeStyle = 'rgba(218, 165, 80, 0.14)';
+    ctx.strokeStyle = 'rgba(218, 165, 80, 0.16)';
     ctx.lineWidth = 2;
     for (const side of [-1, 1]) {
       ctx.save();
@@ -877,21 +879,21 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
     ctx.restore();
 
     // Fine warm-gold architectural inner frame line
-    ctx.strokeStyle = 'rgba(240, 174, 62, 0.34)';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(244, 178, 64, 0.44)';
+    ctx.lineWidth = 2.8;
     ctx.strokeRect(24, 24, W - 48, H - 48);
 
     // Brand Wordmark Header: "TeaStreet" + golden cup smile & steam swirls
     const brandX = W / 2;
     const brandY = 104;
     ctx.save();
-    ctx.fillStyle = '#fbf6ec';
-    ctx.font = '700 72px Outfit, Plus Jakarta Sans, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 74px Outfit, Plus Jakarta Sans, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('TeaStreet', brandX, brandY);
 
-    ctx.fillStyle = '#f4a828';
+    ctx.fillStyle = '#f7ac2e';
     ctx.beginPath();
     ctx.moveTo(brandX + 58, brandY + 34);
     ctx.quadraticCurveTo(brandX + 98, brandY + 62, brandX + 138, brandY + 34);
@@ -914,8 +916,8 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
     // Editorial italic "Menu" title flanked by warm golden horizontal rule lines
     const menuY = 186;
     ctx.save();
-    ctx.strokeStyle = 'rgba(244, 173, 56, 0.72)';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(246, 178, 62, 0.78)';
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.moveTo(118, menuY);
     ctx.lineTo(W / 2 - 96, menuY);
@@ -923,13 +925,13 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
     ctx.lineTo(W - 118, menuY);
     ctx.stroke();
 
-    ctx.fillStyle = '#f5ae3b';
-    ctx.font = 'italic 600 44px Georgia, Playfair Display, serif';
+    ctx.fillStyle = '#f8b642';
+    ctx.font = 'italic 600 45px Georgia, Playfair Display, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('Menu', W / 2, menuY);
 
-    ctx.fillStyle = '#b9b0a1';
+    ctx.fillStyle = '#d4cbbe';
     ctx.font = '600 20px Plus Jakarta Sans, sans-serif';
     ctx.fillText(shop.kicker, W / 2, 232);
     ctx.restore();
@@ -955,8 +957,8 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
       // Category Heading
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#f4ab34';
-      ctx.font = '700 32px Outfit, Plus Jakarta Sans, sans-serif';
+      ctx.fillStyle = '#f7b239';
+      ctx.font = '700 33px Outfit, Plus Jakarta Sans, sans-serif';
       ctx.fillText(sec.title, textX, cursorY + 18);
 
       cursorY += 50;
@@ -965,9 +967,9 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
       sec.items.forEach((item) => {
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#f4efe6';
-        ctx.font = '500 25px Plus Jakarta Sans, sans-serif';
-        const maxChars = 31;
+        ctx.fillStyle = '#faf6ee';
+        ctx.font = '600 26.5px Plus Jakarta Sans, sans-serif';
+        const maxChars = 29;
         const label =
           item.name.length > maxChars
             ? `${item.name.slice(0, maxChars - 1)}…`
@@ -975,15 +977,15 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
         ctx.fillText(label, textX, cursorY);
 
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#fae7c4';
-        ctx.font = '600 25px Outfit, Plus Jakarta Sans, sans-serif';
+        ctx.fillStyle = '#ffe6b8';
+        ctx.font = '700 26.5px Outfit, Plus Jakarta Sans, sans-serif';
         ctx.fillText(`₹ ${item.price}`, priceX, cursorY);
 
         cursorY += rowH;
       });
 
       if (sIdx < sections.length - 1) {
-        ctx.fillStyle = 'rgba(255, 240, 214, 0.1)';
+        ctx.fillStyle = 'rgba(255, 240, 214, 0.12)';
         ctx.fillRect(textX, cursorY + 2, priceX - textX, 1.5);
         cursorY += sectionGap;
       }
@@ -1019,7 +1021,7 @@ export function createTeaStreetTextures(maxAnisotropy = 4): TextureBundle {
     const tex = configureTexture(c, {
       srgb: true,
       clamp: true,
-      anisotropy: Math.min(maxAnisotropy, 8),
+      anisotropy: maxAnisotropy,
     });
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     tex.magFilter = THREE.LinearFilter;

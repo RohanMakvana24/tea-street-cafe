@@ -476,22 +476,22 @@ export const CourtyardAndSeating = React.memo(function CourtyardAndSeating({
 
       {/* Potted plants along walkway curb framing each shop's vertical menu wall */}
       <PottedPlant
-        position={[-3.38, 0.24, -6.68]}
-        scale={0.78}
+        position={[-3.32, 0.24, -6.54]}
+        scale={0.72}
         seed={51}
         variant="broad"
         textures={textures}
       />
       <PottedPlant
-        position={[-3.35, 0.24, -11.78]}
-        scale={0.78}
+        position={[-3.3, 0.24, -11.64]}
+        scale={0.72}
         seed={53}
         variant="broad"
         textures={textures}
       />
       <PottedPlant
-        position={[-3.35, 0.24, -16.88]}
-        scale={0.78}
+        position={[-3.3, 0.24, -16.74]}
+        scale={0.72}
         seed={57}
         variant="broad"
         textures={textures}

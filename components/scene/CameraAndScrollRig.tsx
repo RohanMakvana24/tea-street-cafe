@@ -36,15 +36,15 @@ const SHOP_MENU_SUBSEGMENTS: Array<{
   // 1.0 -> 1.5: Courtyard -> Shop 1 (Tea & Coffee) counter
   { from: 'courtyard', to: 'shopTea', arcX: 0.16, arcY: 0 },
   // 1.5 -> 2.0: Shop 1 counter -> Shop 1 Vertical Menu Board close-up
-  { from: 'shopTea', to: 'shopTeaMenu', arcX: 0.18, arcY: 0.02, arcZ: 0.12 },
+  { from: 'shopTea', to: 'shopTeaMenu', arcX: 0.14, arcY: 0.02, arcZ: 0.08 },
   // 2.0 -> 2.5: Shop 1 Menu -> Shop 2 (Pizza & Snacks) counter
-  { from: 'shopTeaMenu', to: 'shopPizza', arcX: 0.45, arcY: 0.04 },
+  { from: 'shopTeaMenu', to: 'shopPizza', arcX: 0.42, arcY: 0.04 },
   // 2.5 -> 3.0: Shop 2 counter -> Shop 2 Vertical Menu Board close-up
-  { from: 'shopPizza', to: 'shopPizzaMenu', arcX: 0.18, arcY: 0.02, arcZ: 0.12 },
+  { from: 'shopPizza', to: 'shopPizzaMenu', arcX: 0.14, arcY: 0.02, arcZ: 0.08 },
   // 3.0 -> 3.5: Shop 2 Menu -> Shop 3 (Burgers & More) counter
-  { from: 'shopPizzaMenu', to: 'shopBurger', arcX: 0.45, arcY: 0.04 },
+  { from: 'shopPizzaMenu', to: 'shopBurger', arcX: 0.42, arcY: 0.04 },
   // 3.5 -> 4.0: Shop 3 counter -> Shop 3 Vertical Menu Board close-up
-  { from: 'shopBurger', to: 'shopBurgerMenu', arcX: 0.18, arcY: 0.02, arcZ: 0.12 },
+  { from: 'shopBurger', to: 'shopBurgerMenu', arcX: 0.14, arcY: 0.02, arcZ: 0.08 },
 ];
 
 /** Ordered timeline waypoints from Section 04 Reviews [4..8] through Section 07 Closing [16..20] */
@@ -268,7 +268,7 @@ export const CameraAndScrollRig = React.memo(function CameraAndScrollRig() {
           THREE.MathUtils.clamp((timeline - 1.2) / 0.6, 0, 1) *
           (1 - THREE.MathUtils.clamp((timeline - 3.95) / 0.25, 0, 1));
         const counterWeight = shopFocus * (1 - menuZoomFocus);
-        _targetPos.x += 0.28 * counterWeight + 0.42 * menuZoomFocus;
+        _targetPos.x += 0.28 * counterWeight + 0.48 * menuZoomFocus;
         _targetPos.y += 0.08 * counterWeight;
         _targetLook.x -= 0.58 * counterWeight;
         _targetLook.y += 0.04 * counterWeight;

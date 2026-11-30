@@ -1036,16 +1036,17 @@ function ShopUnit({
             />
           </mesh>
 
-          {/* High-res Vertical Illuminated Menu Poster (896x1536, crisp readability) */}
+          {/* High-res Vertical Illuminated Menu Poster (1344x2304, zero glare matte readability) */}
           <mesh position={[0, 0, 0.03]}>
             <planeGeometry args={[1.04, 1.8]} />
             <meshStandardMaterial
               map={verticalMenuTexture}
               emissiveMap={verticalMenuTexture}
-              emissive="#fff2dc"
-              emissiveIntensity={0.44}
-              roughness={0.82}
-              metalness={0.04}
+              emissive="#fff2db"
+              emissiveIntensity={0.62}
+              roughness={0.98}
+              metalness={0}
+              envMapIntensity={0.08}
               toneMapped
             />
           </mesh>
@@ -1084,17 +1085,17 @@ function ShopUnit({
               />
             </mesh>
           </group>
-          {/* Soft warm architectural spotlight wash spilling down the wall onto top of board */}
+          {/* Soft warm architectural spotlight wash spilling cleanly across upper bezel */}
           <mesh
-            position={[0.01, -0.34, 0]}
+            position={[0.045, -0.26, 0]}
             rotation={[0, Math.PI / 2, 0]}
             userData={{ lightGroup: 'decorative' }}
           >
-            <planeGeometry args={[1.15, 0.95]} />
+            <planeGeometry args={[1.08, 0.72]} />
             <meshBasicMaterial
               map={textures.sconceWash}
               transparent
-              opacity={0.46}
+              opacity={0.22}
               blending={THREE.AdditiveBlending}
               depthWrite={false}
               polygonOffset

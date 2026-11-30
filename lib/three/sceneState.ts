@@ -79,9 +79,9 @@ export const CAMERA_WAYPOINTS: Record<CameraSectionId, CameraWaypoint> = {
   // Section 03 — Stop 01 Menu Zoom: Close-up angle directly onto Shop 01 vertical illuminated Menu Board
   shopTeaMenu: {
     id: 'shopTeaMenu',
-    position: [-0.45, 1.84, -7.255],
-    lookAt: [-3.49, 1.84, -7.455],
-    fov: 41,
+    position: [-0.9, 1.83, -7.495],
+    lookAt: [-3.49, 1.83, -7.495],
+    fov: 46.5,
   },
   // Section 03 — Stop 02: Pizza & Snacks counter & vertical menu wall framed on the left
   shopPizza: {
@@ -93,9 +93,9 @@ export const CAMERA_WAYPOINTS: Record<CameraSectionId, CameraWaypoint> = {
   // Section 03 — Stop 02 Menu Zoom: Close-up angle directly onto Shop 02 vertical illuminated Menu Board
   shopPizzaMenu: {
     id: 'shopPizzaMenu',
-    position: [-0.45, 1.84, -12.355],
-    lookAt: [-3.49, 1.84, -12.555],
-    fov: 41,
+    position: [-0.9, 1.83, -12.595],
+    lookAt: [-3.49, 1.83, -12.595],
+    fov: 46.5,
   },
   // Section 03 — Stop 03: Burgers & More counter & vertical menu wall framed on the left
   shopBurger: {
@@ -107,9 +107,9 @@ export const CAMERA_WAYPOINTS: Record<CameraSectionId, CameraWaypoint> = {
   // Section 03 — Stop 03 Menu Zoom: Close-up angle directly onto Shop 03 vertical illuminated Menu Board
   shopBurgerMenu: {
     id: 'shopBurgerMenu',
-    position: [-0.45, 1.84, -17.455],
-    lookAt: [-3.49, 1.84, -17.655],
-    fov: 41,
+    position: [-0.9, 1.83, -17.695],
+    lookAt: [-3.49, 1.83, -17.695],
+    fov: 46.5,
   },
   // Section 03 — Interactive Menu Board Zoom: Shop 01 (Tea & Coffee) inside board close-up
   shopTeaBoard: {
